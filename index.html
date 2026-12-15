@@ -1,12 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Instagram Login </title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * {
@@ -15,12 +12,12 @@
 
 body {
   margin: 0;
-  background: #f4f6f9;
   font-family: Arial, sans-serif;
+  background: #f3f4f6;
+  min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 100vh;
   padding: 20px;
 }
 
@@ -29,21 +26,13 @@ body {
   width: 100%;
   max-width: 380px;
   padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px #0001;
+  border-radius: 15px;
+  box-shadow: 0 5px 25px #0001;
   text-align: center;
 }
 
-.logo {
-  font-size: 28px;
-  font-weight: bold;
-  margin-bottom: 10px;
-  color: #222;
-}
-
 h2 {
-  color: #333;
-  font-size: 20px;
+  margin-bottom: 10px;
 }
 
 input {
@@ -59,46 +48,30 @@ button {
   width: 100%;
   padding: 13px;
   margin-top: 12px;
-  border: none;
+  border: 0;
   border-radius: 6px;
-  background: #16a36a;
+  background: #2563eb;
   color: white;
-  font-weight: bold;
   font-size: 15px;
+  font-weight: bold;
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.google {
+  background: #222;
 }
 
-.switch {
-  background: #eef2f6;
-  color: #333;
+.logout {
+  background: #dc2626;
 }
 
-.note {
-  font-size: 12px;
-  color: #777;
-  margin-top: 20px;
-}
-
-#result {
-  font-size: 14px;
+#message {
   margin-top: 15px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
-.success {
-  color: green;
-}
-
-.error {
-  color: #d22;
-}
-
-#dashboard {
+#userArea {
   display: none;
 }
 </style>
@@ -108,208 +81,179 @@ button:disabled {
 
 <div class="card">
 
-  <div class="logo">Instagram Login</div>
+  <div id="loginArea">
+    <h2>Social Login</h2>
+    <p>Create your account or login</p>
 
-  <div id="auth">
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter your email"
+      required
+    >
 
-    <h2 id="heading">Create Account</h2>
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter password (min 6 characters)"
+      required
+    >
 
-    <form id="authForm">
+    <button id="signupBtn">Create Account</button>
 
-      <input
-        type="email"
-        id="email"
-        placeholder="Enter your email"
-        autocomplete="email"
-        required
-      >
+    <button id="loginBtn">Login</button>
 
-      <input
-        type="password"
-        id="password"
-        placeholder="Enter password (minimum 6 characters)"
-        autocomplete="new-password"
-        minlength="6"
-        required
-      >
-
-      <button type="submit" id="submitBtn">
-        Sign Up
-      </button>
-
-    </form>
-
-    <button class="switch" id="switchBtn" type="button">
-      Already have an account? Login
+    <button class="google" id="googleBtn">
+      Continue with Google
     </button>
-
-    <p id="result" role="status" aria-live="polite"></p>
-
   </div>
 
-  <div id="dashboard">
-
+  <div id="userArea">
     <h2>Welcome!</h2>
-
     <p id="userEmail"></p>
-
-    <p class="success">You are logged in successfully.</p>
-
-    <button id="logoutBtn" type="button">
-      Logout
-    </button>
-
+    <button class="logout" id="logoutBtn">Logout</button>
   </div>
 
-  <div class="note">
-    Secure authentication powered by Supabase.
-  </div>
+  <p id="message" role="status"></p>
 
 </div>
 
-<script>
+<script type="module">
+
+import { createClient }
+from 'https://esm.sh/@supabase/supabase-js@2';
+
+// SUPABASE CONFIGURATION
+
 const SUPABASE_URL =
-  "https://apcmyqxngaodcijshmdk.supabase.co";
+'https://apcmyqxngaodcijshmdk.supabase.co';
 
 const SUPABASE_KEY =
-  "sb_publishable_i64AuoMo3MnoUANbQ-iqqQ_NNP3huxy";
+'sb_publishable_i64AuoMo3MnoUANbQ-iqqQ_NNP3huxy';
 
-const client = window.supabase.createClient(
+const supabase = createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-const authBox = document.getElementById("auth");
-const dashboard = document.getElementById("dashboard");
-const form = document.getElementById("authForm");
-const result = document.getElementById("result");
-const heading = document.getElementById("heading");
-const submitBtn = document.getElementById("submitBtn");
-const switchBtn = document.getElementById("switchBtn");
+const loginArea = document.getElementById('loginArea');
+const userArea = document.getElementById('userArea');
+const message = document.getElementById('message');
 
-let isSignup = true;
-
-function showMessage(message, type) {
-  result.textContent = message;
-  result.className = type;
+function showMessage(text, success = false) {
+  message.textContent = text;
+  message.style.color = success ? 'green' : 'red';
 }
 
-function showDashboard(user) {
-  authBox.style.display = "none";
-  dashboard.style.display = "block";
-  document.getElementById("userEmail").textContent =
-    user.email || "Logged in";
-}
-
-function showAuth() {
-  dashboard.style.display = "none";
-  authBox.style.display = "block";
-}
-
-switchBtn.addEventListener("click", function() {
-  isSignup = !isSignup;
-
-  heading.textContent = isSignup
-    ? "Create Account"
-    : "Login to Account";
-
-  submitBtn.textContent = isSignup
-    ? "Sign Up"
-    : "Login";
-
-  switchBtn.textContent = isSignup
-    ? "Already have an account? Login"
-    : "New user? Create Account";
-
-  document.getElementById("password").autocomplete =
-    isSignup ? "new-password" : "current-password";
-
-  showMessage("", "");
-});
-
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  submitBtn.disabled = true;
-  submitBtn.textContent = "Please wait...";
-
-  try {
-    if (isSignup) {
-
-      const { data, error } = await client.auth.signUp({
-        email: email,
-        password: password,
-        options: {
-          emailRedirectTo:
-            "https://v37244.github.io/login-demo/"
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        showDashboard(data.user);
-      } else {
-        showMessage(
-          "Account created! Please check your email and confirm your account before logging in.",
-          "success"
-        );
-      }
-
-    } else {
-
-      const { data, error } =
-        await client.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-      if (error) throw error;
-
-      showDashboard(data.user);
-    }
-
-  } catch (error) {
-    showMessage(error.message, "error");
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = isSignup ? "Sign Up" : "Login";
+function showUser(user) {
+  if (user) {
+    loginArea.style.display = 'none';
+    userArea.style.display = 'block';
+    document.getElementById('userEmail').textContent =
+      user.email || 'Logged in successfully';
+  } else {
+    loginArea.style.display = 'block';
+    userArea.style.display = 'none';
   }
-});
+}
 
-document.getElementById("logoutBtn")
-.addEventListener("click", async function() {
+// SIGN UP
 
-  const { error } = await client.auth.signOut();
+document.getElementById('signupBtn').onclick = async () => {
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || password.length < 6) {
+    return showMessage('Enter a valid email and password of at least 6 characters.');
+  }
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: window.location.origin +
+        window.location.pathname
+    }
+  });
 
   if (error) {
-    alert(error.message);
-    return;
+    showMessage(error.message);
+  } else if (data.session) {
+    showMessage('Account created successfully!', true);
+  } else {
+    showMessage('Account created. Please check your email to confirm.', true);
+  }
+};
+
+// LOGIN
+
+document.getElementById('loginBtn').onclick = async () => {
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!email || !password) {
+    return showMessage('Please enter email and password.');
   }
 
-  showAuth();
-  form.reset();
-  showMessage("You have logged out.", "success");
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showMessage('Login successful!', true);
+    showUser(data.user);
+  }
+};
+
+// GOOGLE LOGIN
+
+document.getElementById('googleBtn').onclick = async () => {
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin +
+        window.location.pathname
+    }
+  });
+
+  if (error) {
+    showMessage(error.message);
+  }
+};
+
+// LOGOUT
+
+document.getElementById('logoutBtn').onclick = async () => {
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    showMessage(error.message);
+  } else {
+    showUser(null);
+    showMessage('Logged out successfully!', true);
+  }
+};
+
+// CHECK LOGIN STATUS
+
+const { data: { session } } =
+  await supabase.auth.getSession();
+
+showUser(session?.user || null);
+
+// LISTEN FOR AUTH CHANGES
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  showUser(session?.user || null);
 });
 
-async function checkSession() {
-  const { data, error } = await client.auth.getSession();
-
-  if (!error && data.session) {
-    showDashboard(data.session.user);
-  }
-}
-
-client.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    showAuth();
-  }
-});
-
-checkSession();
 </script>
 
 </body>
