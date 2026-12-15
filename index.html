@@ -4,73 +4,313 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>instagram Login </title>
+<title>Instagram Login </title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:#fafafa;
-  font-family:Arial,sans-serif;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  min-height:100vh;
+* {
+  box-sizing: border-box;
 }
-.card{
-  background:white;
-  border:1px solid #ddd;
-  padding:35px 30px;
-  width:350px;
-  text-align:center;
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
 }
-.logo{
-  font-size:32px;
-  font-weight:bold;
-  margin-bottom:30px;
+
+.card {
+  background: white;
+  width: 100%;
+  max-width: 380px;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px #0001;
+  text-align: center;
 }
-input{
-  width:100%;
-  padding:13px;
-  margin:6px 0;
-  border:1px solid #ddd;
-  background:#fafafa;
-  border-radius:4px;
+
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #222;
 }
-button{
-  width:100%;
-  padding:12px;
-  margin-top:12px;
-  background:#3897f0;
-  border:0;
-  color:white;
-  font-weight:bold;
-  border-radius:5px;
+
+h2 {
+  color: #333;
+  font-size: 20px;
 }
-.note{font-size:12px;color:#666;margin-top:20px}
-#result{color:green;font-size:14px}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 6px;
+  background: #16a36a;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.switch {
+  background: #eef2f6;
+  color: #333;
+}
+
+.note {
+  font-size: 12px;
+  color: #777;
+  margin-top: 20px;
+}
+
+#result {
+  font-size: 14px;
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+.success {
+  color: green;
+}
+
+.error {
+  color: #d22;
+}
+
+#dashboard {
+  display: none;
+}
 </style>
 </head>
+
 <body>
+
 <div class="card">
-  <div class="logo">Social Demo</div>
-  <p>Demo Login Page</p>
-  <form id="demoForm">
-    <input type="text" placeholder="Demo username" required>
-    <input type="password" placeholder="Demo password" required>
-    <button type="submit">Log In</button>
-  </form>
-  <p id="result"></p>
-  <div class="note">
-    Educational demo only. Never enter real account credentials.
+
+  <div class="logo">Instagram Login</div>
+
+  <div id="auth">
+
+    <h2 id="heading">Create Account</h2>
+
+    <form id="authForm">
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter password (minimum 6 characters)"
+        autocomplete="new-password"
+        minlength="6"
+        required
+      >
+
+      <button type="submit" id="submitBtn">
+        Sign Up
+      </button>
+
+    </form>
+
+    <button class="switch" id="switchBtn" type="button">
+      Already have an account? Login
+    </button>
+
+    <p id="result" role="status" aria-live="polite"></p>
+
   </div>
+
+  <div id="dashboard">
+
+    <h2>Welcome!</h2>
+
+    <p id="userEmail"></p>
+
+    <p class="success">You are logged in successfully.</p>
+
+    <button id="logoutBtn" type="button">
+      Logout
+    </button>
+
+  </div>
+
+  <div class="note">
+    Secure authentication powered by Supabase.
+  </div>
+
 </div>
+
 <script>
-document.getElementById("demoForm").addEventListener("submit",function(e){
-  e.preventDefault();
-  document.getElementById("result").textContent =
-    "Demo login successful!";
-  this.reset();
+const SUPABASE_URL =
+  "https://apcmyqxngaodcijshmdk.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_i64AuoMo3MnoUANbQ-iqqQ_NNP3huxy";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const authBox = document.getElementById("auth");
+const dashboard = document.getElementById("dashboard");
+const form = document.getElementById("authForm");
+const result = document.getElementById("result");
+const heading = document.getElementById("heading");
+const submitBtn = document.getElementById("submitBtn");
+const switchBtn = document.getElementById("switchBtn");
+
+let isSignup = true;
+
+function showMessage(message, type) {
+  result.textContent = message;
+  result.className = type;
+}
+
+function showDashboard(user) {
+  authBox.style.display = "none";
+  dashboard.style.display = "block";
+  document.getElementById("userEmail").textContent =
+    user.email || "Logged in";
+}
+
+function showAuth() {
+  dashboard.style.display = "none";
+  authBox.style.display = "block";
+}
+
+switchBtn.addEventListener("click", function() {
+  isSignup = !isSignup;
+
+  heading.textContent = isSignup
+    ? "Create Account"
+    : "Login to Account";
+
+  submitBtn.textContent = isSignup
+    ? "Sign Up"
+    : "Login";
+
+  switchBtn.textContent = isSignup
+    ? "Already have an account? Login"
+    : "New user? Create Account";
+
+  document.getElementById("password").autocomplete =
+    isSignup ? "new-password" : "current-password";
+
+  showMessage("", "");
 });
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Please wait...";
+
+  try {
+    if (isSignup) {
+
+      const { data, error } = await client.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          emailRedirectTo:
+            "https://v37244.github.io/login-demo/"
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showDashboard(data.user);
+      } else {
+        showMessage(
+          "Account created! Please check your email and confirm your account before logging in.",
+          "success"
+        );
+      }
+
+    } else {
+
+      const { data, error } =
+        await client.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if (error) throw error;
+
+      showDashboard(data.user);
+    }
+
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = isSignup ? "Sign Up" : "Login";
+  }
+});
+
+document.getElementById("logoutBtn")
+.addEventListener("click", async function() {
+
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  showAuth();
+  form.reset();
+  showMessage("You have logged out.", "success");
+});
+
+async function checkSession() {
+  const { data, error } = await client.auth.getSession();
+
+  if (!error && data.session) {
+    showDashboard(data.session.user);
+  }
+}
+
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    showAuth();
+  }
+});
+
+checkSession();
 </script>
+
 </body>
 </html>
