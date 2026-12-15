@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>instagram Login </title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#fafafa;
+  font-family:Arial,sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+.card{
+  background:white;
+  border:1px solid #ddd;
+  padding:35px 30px;
+  width:350px;
+  text-align:center;
+}
+.logo{
+  font-size:32px;
+  font-weight:bold;
+  margin-bottom:30px;
+}
+input{
+  width:100%;
+  padding:13px;
+  margin:6px 0;
+  border:1px solid #ddd;
+  background:#fafafa;
+  border-radius:4px;
+}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  background:#3897f0;
+  border:0;
+  color:white;
+  font-weight:bold;
+  border-radius:5px;
+}
+.note{font-size:12px;color:#666;margin-top:20px}
+#result{color:green;font-size:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">Social Demo</div>
+  <p>Demo Login Page</p>
+  <form id="demoForm">
+    <input type="text" placeholder="Demo username" required>
+    <input type="password" placeholder="Demo password" required>
+    <button type="submit">Log In</button>
+  </form>
+  <p id="result"></p>
+  <div class="note">
+    Educational demo only. Never enter real account credentials.
+  </div>
+</div>
+<script>
+document.getElementById("demoForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  document.getElementById("result").textContent =
+    "Demo login successful!";
+  this.reset();
+});
+</script>
+</body>
+</html>
